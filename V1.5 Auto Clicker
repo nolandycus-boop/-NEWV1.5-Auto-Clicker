@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Draggable Auto Clicker</title>
+  <style>
+    body { height: 100vh; display: flex; justify-content: center; align-items: center; }
+    #target { width: 100px; height: 100px; background: red; color: white; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+    #clicker {
+      position: fixed;
+      top: 50px;
+      left: 50px;
+      background: #222;
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      font-family: Arial;
+      z-index: 9999;
+      cursor: grab;
+      user-select: none;
+    }
+    #clicker button { margin: 5px; }
+  </style>
+</head>
+<body>
+  <div id="target">Click Me!</div>
+
+  <div id="clicker">
+    <strong>Auto Clicker</strong><br>
+    <button id="startBtn">Start</button>
+    <button id="stopBtn">Stop</button>
+    <p>Clicks: <span id="count">0</span></p>
+  </div>
+
+  <script>
+    let clicks = 0;
+    let interval = null;
+    const countEl = document.querySelector('#count');
+    const target = document.querySelector('#target');
+
+    // Target click listener
+    target.addEventListener('click', () => {
+      clicks++;
+      countEl.textContent = clicks;
+    });
+
+    // Start auto-clicking
+    document.querySelector('#startBtn').onclick = () => {
+      if (interval) return;
+      interval = setInterval(() => {
+        target.click();
+      }, 300);
+    };
+
+    // Stop auto-clicking
+    document.querySelector('#stopBtn').onclick = () => {
+      clearInterval(interval);
+      interval = null;
+    };
+
+    // Make the clicker draggable
+    const clicker = document.querySelector('#clicker');
+    let offsetX, offsetY, isDragging = false;
+
+    clicker.addEventListener('mousedown', e => {
+      isDragging = true;
+      offsetX = e.clientX - clicker.offsetLeft;
+      offsetY = e.clientY - clicker.offsetTop;
+      clicker.style.cursor = 'grabbing';
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (isDragging) {
+        clicker.style.left = e.clientX - offsetX + 'px';
+        clicker.style.top = e.clientY - offsetY + 'px';
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+      clicker.style.cursor = 'grab';
+    });
+
+    // For touch devices (iPad)
+    clicker.addEventListener('touchstart', e => {
+      isDragging = true;
+      const touch = e.touches[0];
+      offsetX = touch.clientX - clicker.offsetLeft;
+      offsetY = touch.clientY - clicker.offsetTop;
+    });
+
+    document.addEventListener('touchmove', e => {
+      if (isDragging) {
+        const touch = e.touches[0];
+        clicker.style.left = touch.clientX - offsetX + 'px';
+        clicker.style.top = touch.clientY - offsetY + 'px';
+      }
+    });
+
+    document.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+  </script>
+</body>
+</html>
